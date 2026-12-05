@@ -1,0 +1,96 @@
+<odoo>
+    <record id="audit_list" model="ir.ui.view">
+        <field name="name">invoice.matcher.audit.list</field>
+        <field name="model">invoice.matcher.audit</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="bill_id"/>
+                <field name="company_id"/>
+                <field name="executed_at"/>
+                <field name="state" widget="badge" decoration-success="state == 'conform'" decoration-danger="state == 'exception'" decoration-warning="state == 'review'"/>
+            </list>
+        </field>
+    </record>
+    <record id="audit_form" model="ir.ui.view">
+        <field name="name">invoice.matcher.audit.form</field>
+        <field name="model">invoice.matcher.audit</field>
+        <field name="arch" type="xml">
+            <form delete="0">
+                <header>
+                    <button name="action_run" type="object" string="Run audit" class="oe_highlight" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name" readonly="state != 'draft'"/>
+                        <field name="company_id" readonly="state != 'draft'"/>
+                        <field name="bill_id" readonly="state != 'draft'" required="state == 'draft'"/>
+                        <field name="quantity_tolerance" readonly="state != 'draft'"/>
+                        <field name="price_tolerance" readonly="state != 'draft'"/>
+                        <field name="quantity_tolerance_percent" readonly="state != 'draft'"/>
+                        <field name="price_tolerance_percent" readonly="state != 'draft'"/>
+                        <field name="tax_tolerance" readonly="state != 'draft'"/>
+                        <field name="tax_tolerance_percent" readonly="state != 'draft'"/>
+                        <field name="executed_at"/>
+                        <field name="executed_by"/>
+                        <field name="automatic_run_id" invisible="not automatic_run_id"/>
+                    </group>
+                    <field name="line_ids">
+                        <list create="0" edit="0" delete="0">
+                            <field name="reference"/>
+                            <field name="status" widget="badge"/>
+                            <field name="ordered"/>
+                            <field name="quantity_available" column_invisible="True"/>
+                            <field name="received" invisible="not quantity_available"/>
+                            <field name="billed" invisible="not quantity_available"/>
+                            <field name="odoo_billable"/>
+                            <field name="summary"/>
+                        </list>
+                        <form create="0" edit="0" delete="0">
+                            <sheet>
+                                <group>
+                                    <field name="reference"/>
+                                    <field name="status"/>
+                                    <field name="ordered"/>
+                                    <field name="quantity_available" invisible="1"/>
+                                    <field name="received" invisible="not quantity_available"/>
+                                    <field name="billed" invisible="not quantity_available"/>
+                                    <field name="odoo_billable"/>
+                                    <field name="summary"/>
+                                    <field name="snapshot_text"/>
+                                </group>
+                            </sheet>
+                        </form>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="audit_search" model="ir.ui.view">
+        <field name="name">invoice.matcher.audit.search</field>
+        <field name="model">invoice.matcher.audit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="bill_id"/>
+                <field name="company_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="conform" string="Conform" domain="[('state', '=', 'conform')]"/>
+                <filter name="exception" string="Exceptions" domain="[('state', '=', 'exception')]"/>
+                <filter name="review" string="Pending review" domain="[('state', '=', 'review')]"/>
+                <separator/>
+                <filter name="executed_at" string="Execution date" date="executed_at"/>
+                <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_audits" model="ir.actions.act_window">
+        <field name="name">Audits</field>
+        <field name="res_model">invoice.matcher.audit</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="audit_search"/>
+    </record>
+    <menuitem id="menu_matcher" name="Invoice Matcher" groups="group_auditor"/>
+    <menuitem id="menu_audits" name="Audits" parent="menu_matcher" action="action_audits" groups="group_auditor"/>
+</odoo>

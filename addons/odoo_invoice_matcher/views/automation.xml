@@ -1,0 +1,233 @@
+<odoo>
+    <record id="policy_view_list" model="ir.ui.view">
+        <field name="name">invoice.matcher.policy.list</field>
+        <field name="model">invoice.matcher.policy</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="company_id"/>
+                <field name="quantity_tolerance"/>
+                <field name="quantity_tolerance_percent"/>
+                <field name="price_tolerance"/>
+                <field name="price_tolerance_percent"/>
+                <field name="tax_tolerance"/>
+                <field name="tax_tolerance_percent"/>
+            </list>
+        </field>
+    </record>
+    <record id="policy_view_form" model="ir.ui.view">
+        <field name="name">invoice.matcher.policy.form</field>
+        <field name="model">invoice.matcher.policy</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="company_id"/>
+                    </group>
+                    <group>
+                        <group string="Absolute tolerances">
+                            <field name="quantity_tolerance"/>
+                            <field name="price_tolerance"/>
+                            <field name="tax_tolerance"/>
+                        </group>
+                        <group string="Percentage tolerances">
+                            <field name="quantity_tolerance_percent"/>
+                            <field name="price_tolerance_percent"/>
+                            <field name="tax_tolerance_percent"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="schedule_view_list" model="ir.ui.view">
+        <field name="name">invoice.matcher.schedule.list</field>
+        <field name="model">invoice.matcher.schedule</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="user_id"/>
+                <field name="enabled"/>
+                <field name="next_run"/>
+                <field name="interval_number"/>
+                <field name="interval_unit"/>
+            </list>
+        </field>
+    </record>
+    <record id="schedule_view_form" model="ir.ui.view">
+        <field name="name">invoice.matcher.schedule.form</field>
+        <field name="model">invoice.matcher.schedule</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_queue" type="object" string="Queue now" invisible="not enabled" groups="base.group_system"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="company_id"/>
+                            <field name="policy_id"/>
+                            <field name="user_id" domain="[('share', '=', False), ('company_ids', 'in', company_id)]"/>
+                            <field name="responsible_ids" widget="many2many_tags" domain="[('share', '=', False), ('company_ids', 'in', company_id)]"/>
+                        </group>
+                        <group>
+                            <field name="enabled"/>
+                            <field name="next_run"/>
+                            <field name="interval_number"/>
+                            <field name="interval_unit"/>
+                            <field name="batch_size"/>
+                        </group>
+                    </group>
+                    <group string="Invoice scope">
+                        <field name="partner_ids" widget="many2many_tags"/>
+                        <field name="period"/>
+                        <field name="rolling_days" invisible="period != 'rolling'"/>
+                        <field name="date_from" invisible="period != 'fixed'" required="period == 'fixed'"/>
+                        <field name="date_to" invisible="period != 'fixed'" required="period == 'fixed'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="run_view_list" model="ir.ui.view">
+        <field name="name">invoice.matcher.run.list</field>
+        <field name="model">invoice.matcher.run</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="schedule_id"/>
+                <field name="company_id"/>
+                <field name="started_at"/>
+                <field name="state" widget="badge"/>
+                <field name="count_audited"/>
+                <field name="count_conform"/>
+                <field name="count_with_issues"/>
+                <field name="count_error"/>
+                <field name="count_new"/>
+                <field name="count_persistent"/>
+                <field name="count_resolved"/>
+            </list>
+        </field>
+    </record>
+    <record id="run_view_form" model="ir.ui.view">
+        <field name="name">invoice.matcher.run.form</field>
+        <field name="model">invoice.matcher.run</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header><field name="state" widget="statusbar"/></header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="schedule_id"/>
+                            <field name="company_id"/>
+                            <field name="user_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group>
+                            <field name="started_at"/>
+                            <field name="finished_at"/>
+                            <field name="count_audited"/>
+                            <field name="count_conform"/>
+                            <field name="count_with_issues"/>
+                            <field name="count_exception"/>
+                            <field name="count_review"/>
+                            <field name="count_error"/>
+                            <field name="failure" invisible="not failure"/>
+                            <field name="notification_state"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="count_new"/>
+                        <field name="count_persistent"/>
+                        <field name="count_resolved"/>
+                    </group>
+                    <notebook>
+                        <page string="Audits">
+                            <field name="audit_ids" readonly="1">
+                                <list>
+                                    <field name="name"/><field name="bill_id"/><field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Finding history">
+                            <field name="event_ids" readonly="1">
+                                <list>
+                                    <field name="kind"/><field name="bill_id"/><field name="bill_key"/>
+                                    <field name="code"/><field name="audit_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Configuration">
+                            <group><field name="configuration_text" nolabel="1"/></group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="run_view_search" model="ir.ui.view">
+        <field name="name">invoice.matcher.run.search</field>
+        <field name="model">invoice.matcher.run</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="schedule_id"/>
+                <field name="company_id"/>
+                <filter name="errors" string="Execution errors" domain="[('state', 'in', ['partial', 'failed'])]"/>
+                <filter name="running" string="In progress" domain="[('state', '=', 'running')]"/>
+                <separator/>
+                <filter name="started" string="Start date" date="started_at"/>
+            </search>
+        </field>
+    </record>
+    <record id="incident_view_list" model="ir.ui.view">
+        <field name="name">invoice.matcher.incident.list</field>
+        <field name="model">invoice.matcher.incident</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="company_id"/><field name="bill_id"/><field name="code"/>
+                <field name="open"/><field name="first_audit_id"/><field name="last_audit_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="incident_view_search" model="ir.ui.view">
+        <field name="name">invoice.matcher.incident.search</field>
+        <field name="model">invoice.matcher.incident</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="bill_id"/><field name="code"/><field name="company_id"/>
+                <filter name="open" string="Open" domain="[('open', '=', True)]"/>
+                <filter name="resolved" string="Resolved" domain="[('open', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_policies" model="ir.actions.act_window">
+        <field name="name">Tolerance policies</field>
+        <field name="res_model">invoice.matcher.policy</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_schedules" model="ir.actions.act_window">
+        <field name="name">Schedules</field>
+        <field name="res_model">invoice.matcher.schedule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_runs" model="ir.actions.act_window">
+        <field name="name">Automatic runs</field>
+        <field name="res_model">invoice.matcher.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="run_view_search"/>
+    </record>
+    <record id="action_incidents" model="ir.actions.act_window">
+        <field name="name">Tracked findings</field>
+        <field name="res_model">invoice.matcher.incident</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="incident_view_search"/>
+    </record>
+    <menuitem id="menu_runs" name="Automatic runs" parent="menu_matcher" action="action_runs" sequence="20"/>
+    <menuitem id="menu_incidents" name="Tracked findings" parent="menu_matcher" action="action_incidents" sequence="30"/>
+    <menuitem id="menu_schedules" name="Schedules" parent="menu_matcher" action="action_schedules" sequence="40" groups="base.group_system"/>
+    <menuitem id="menu_policies" name="Tolerance policies" parent="menu_matcher" action="action_policies" sequence="50" groups="base.group_system"/>
+</odoo>

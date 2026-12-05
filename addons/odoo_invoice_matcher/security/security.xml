@@ -1,0 +1,40 @@
+<odoo>
+    <record id="group_auditor" model="res.groups">
+        <field name="name">Invoice Matcher Auditor</field>
+    </record>
+    <record id="audit_company_rule" model="ir.rule">
+        <field name="name">Invoice audits in active companies</field>
+        <field name="model_id" ref="model_invoice_matcher_audit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="line_company_rule" model="ir.rule">
+        <field name="name">Invoice audit results in active companies</field>
+        <field name="model_id" ref="model_invoice_matcher_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="policy_company_rule" model="ir.rule">
+        <field name="name">Invoice matcher policy in active companies</field>
+        <field name="model_id" ref="model_invoice_matcher_policy"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="schedule_company_rule" model="ir.rule">
+        <field name="name">Invoice matcher schedule in active companies</field>
+        <field name="model_id" ref="model_invoice_matcher_schedule"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="run_company_rule" model="ir.rule">
+        <field name="name">Invoice matcher run in active companies</field>
+        <field name="model_id" ref="model_invoice_matcher_run"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="incident_company_rule" model="ir.rule">
+        <field name="name">Invoice matcher incident in active companies</field>
+        <field name="model_id" ref="model_invoice_matcher_incident"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="event_company_rule" model="ir.rule">
+        <field name="name">Invoice matcher event in active companies</field>
+        <field name="model_id" ref="model_invoice_matcher_event"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

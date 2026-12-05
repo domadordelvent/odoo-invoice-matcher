@@ -1,0 +1,33 @@
+name: invoice-matcher-phase1
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${MATCHER_DB_PASSWORD:?Set MATCHER_DB_PASSWORD in .env}
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U odoo]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - db:/var/lib/postgresql/data
+  odoo:
+    image: odoo:18.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: ${MATCHER_DB_PASSWORD:?Set MATCHER_DB_PASSWORD in .env}
+    ports:
+      - '127.0.0.1:18069:8069'
+    volumes:
+      - ./addons:/mnt/extra-addons:ro
+      - odoo:/var/lib/odoo
+    command: ['odoo', '-d', 'matcher_demo', '--db-filter=^matcher_demo$', '--no-database-list', '--workers=0']
+volumes:
+  db:
+  odoo:

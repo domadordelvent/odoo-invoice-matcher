@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_matcher_audit,invoice.matcher.audit,model_invoice_matcher_audit,group_auditor,1,1,1,0
+access_matcher_line,invoice.matcher.line,model_invoice_matcher_line,group_auditor,1,0,0,0
+access_matcher_policy_reader,invoice.matcher.policy,model_invoice_matcher_policy,group_auditor,1,0,0,0
+access_matcher_policy_system,invoice.matcher.policy,model_invoice_matcher_policy,base.group_system,1,1,1,0
+access_matcher_schedule_reader,invoice.matcher.schedule,model_invoice_matcher_schedule,group_auditor,1,0,0,0
+access_matcher_schedule_system,invoice.matcher.schedule,model_invoice_matcher_schedule,base.group_system,1,1,1,0
+access_matcher_run_reader,invoice.matcher.run,model_invoice_matcher_run,group_auditor,1,0,0,0
+access_matcher_run_system,invoice.matcher.run,model_invoice_matcher_run,base.group_system,1,0,0,0
+access_matcher_incident_reader,invoice.matcher.incident,model_invoice_matcher_incident,group_auditor,1,0,0,0
+access_matcher_incident_system,invoice.matcher.incident,model_invoice_matcher_incident,base.group_system,1,0,0,0
+access_matcher_event_reader,invoice.matcher.event,model_invoice_matcher_event,group_auditor,1,0,0,0
+access_matcher_event_system,invoice.matcher.event,model_invoice_matcher_event,base.group_system,1,0,0,0
